@@ -1,0 +1,6 @@
+{
+  "name": "KRAFTTEKNİK E-Katalog",
+  "description": "Kraftteknik Ölçüm Cihazları kurumsal dijital ürün kataloğu — sayfa çevirmeli e-katalog, teknik özellikler ve anlık ürün filtreleme.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
