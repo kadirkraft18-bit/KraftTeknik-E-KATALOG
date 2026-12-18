@@ -8,6 +8,7 @@ interface ProductCardProps {
   showPageBadge?: boolean;
   onJumpToPage?: (page: number) => void;
   compact?: boolean;
+  fillHeight?: boolean;
 }
 
 export const ProductCard: React.FC<ProductCardProps> = ({
@@ -16,6 +17,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   showPageBadge = false,
   onJumpToPage,
   compact = false,
+  fillHeight = false,
 }) => {
   const [imgError, setImgError] = useState(false);
 
@@ -25,20 +27,22 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   return (
     <article
       className={`group relative flex flex-col bg-white border border-[#DED8D4] hover:border-[#A12229]/65 rounded-lg overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${
-        isFull ? 'col-span-full' : isWide ? 'sm:col-span-2' : ''
-      }`}
+        fillHeight ? 'h-full w-full' : ''
+      } ${isFull ? 'col-span-full' : isWide ? 'sm:col-span-2' : ''}`}
     >
       {/* Product Visual Frame */}
       <button
         type="button"
         onClick={() => onSelect(product)}
         aria-label={`${product.brand} ${product.name} teknik detaylarını aç`}
-        className={`relative w-full bg-white flex items-center justify-center p-2.5 sm:p-3 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#A12229] cursor-pointer ${
-          isFull
-            ? 'h-36 sm:h-44 lg:h-40'
-            : compact
-              ? 'h-24 sm:h-28'
-              : 'h-28 sm:h-32 lg:h-[116px]'
+        className={`relative w-full bg-white flex items-center justify-center p-2.5 sm:p-3 overflow-hidden focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#A12229] cursor-pointer ${
+          fillHeight
+            ? 'flex-1 min-h-[340px] sm:min-h-[260px]'
+            : isFull
+              ? 'h-36 sm:h-44 lg:h-40'
+              : compact
+                ? 'h-24 sm:h-28'
+                : 'h-28 sm:h-32 lg:h-[116px]'
         }`}
       >
         {!imgError ? (
@@ -48,7 +52,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             loading="lazy"
             referrerPolicy="no-referrer"
             onError={() => setImgError(true)}
-            className="max-h-full max-w-full object-contain transition-transform duration-200 group-hover:scale-[1.03]"
+            className={`${
+              fillHeight
+                ? 'max-h-[340px] sm:max-h-none sm:absolute sm:inset-2.5 sm:w-[calc(100%-1.25rem)] sm:h-[calc(100%-1.25rem)]'
+                : 'max-h-full max-w-full'
+            } object-contain transition-transform duration-200 group-hover:scale-[1.03]`}
           />
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center bg-[#F7F4F1] text-[#6B6562] text-xs px-2 text-center rounded">
@@ -69,7 +77,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       <button
         type="button"
         onClick={() => onSelect(product)}
-        className="w-full bg-[#A12229] group-hover:bg-[#8E1B22] text-white px-2.5 py-1.5 text-center transition-colors cursor-pointer"
+        className="w-full shrink-0 bg-[#A12229] group-hover:bg-[#8E1B22] text-white px-2.5 py-1.5 text-center transition-colors cursor-pointer"
       >
         <div className="text-[10px] font-semibold tracking-wider uppercase text-white/85 leading-tight truncate">
           {product.brand}
@@ -80,7 +88,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       </button>
 
       {/* 2-3 Lines of Technical Information */}
-      <div className="flex-1 bg-[#FAF8F6] px-2.5 py-2 border-t border-[#E6E0DC] flex flex-col justify-between gap-1.5">
+      <div
+        className={`${
+          fillHeight ? 'shrink-0' : 'flex-1'
+        } bg-[#FAF8F6] px-2.5 py-2 border-t border-[#E6E0DC] flex flex-col justify-between gap-1.5`}
+      >
         <ul className="space-y-0.5 text-[10.5px] sm:text-[11px] leading-[1.35] text-[#3B3633]">
           {product.specs.map((line, idx) => {
             const colonIdx = line.indexOf(':');

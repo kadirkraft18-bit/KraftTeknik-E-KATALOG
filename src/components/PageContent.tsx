@@ -483,14 +483,13 @@ export const PageContent: React.FC<PageContentProps> = ({
                   />
                 ))}
               </div>
-              <div className="sm:col-span-2 flex">
+              <div className="sm:col-span-2 flex items-stretch">
                 {pageProducts[2] && (
-                  <div className="w-full flex">
-                    <ProductCard
-                      product={{ ...pageProducts[2], layoutSpan: 'normal' }}
-                      onSelect={onSelectProduct}
-                    />
-                  </div>
+                  <ProductCard
+                    product={{ ...pageProducts[2], layoutSpan: 'normal' }}
+                    onSelect={onSelectProduct}
+                    fillHeight
+                  />
                 )}
               </div>
             </div>
