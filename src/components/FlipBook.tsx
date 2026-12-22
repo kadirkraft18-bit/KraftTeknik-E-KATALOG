@@ -1,10 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
 import { ProductItem } from '../data/catalogData';
+import { Language, UI_TEXT } from '../data/translations';
 import { PageContent, PageDescriptor } from './PageContent';
 
 interface FlipBookProps {
   pages: PageDescriptor[];
+  lang: Language;
   isFiltered: boolean;
   currentPageIdx: number; // 0-based index into `pages`
   onPageChange: (idx: number) => void;
@@ -74,6 +76,7 @@ function buildSpreads(pages: PageDescriptor[], isFiltered: boolean): SpreadPair[
 
 export const FlipBook: React.FC<FlipBookProps> = ({
   pages,
+  lang,
   isFiltered,
   currentPageIdx,
   onPageChange,
@@ -82,6 +85,7 @@ export const FlipBook: React.FC<FlipBookProps> = ({
   onResetFilters,
   onJumpFromFilterToPage,
 }) => {
+  const t = UI_TEXT[lang];
   const [isDesktop, setIsDesktop] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
   );
@@ -236,14 +240,14 @@ export const FlipBook: React.FC<FlipBookProps> = ({
   const pageLabel = (() => {
     if (pages.length === 0) return '0 / 0';
     if (!isDesktop) {
-      return `Sayfa ${currentPageIdx + 1} / ${pages.length}`;
+      return `${t.pageWord} ${currentPageIdx + 1} / ${pages.length}`;
     }
     if (!currentSpread) return '';
     if (currentSpread.leftIdx !== null && currentSpread.rightIdx !== null) {
-      return `Sayfa ${currentSpread.leftIdx + 1}–${currentSpread.rightIdx + 1} / ${pages.length}`;
+      return `${t.pageWord} ${currentSpread.leftIdx + 1}–${currentSpread.rightIdx + 1} / ${pages.length}`;
     }
     const singleIdx = currentSpread.leftIdx ?? currentSpread.rightIdx ?? 0;
-    return `Sayfa ${singleIdx + 1} / ${pages.length}`;
+    return `${t.pageWord} ${singleIdx + 1} / ${pages.length}`;
   })();
 
   // Determine spread pages to render underneath during 3D animation
@@ -270,7 +274,7 @@ export const FlipBook: React.FC<FlipBookProps> = ({
           type="button"
           onClick={handlePrev}
           disabled={isFirst || Boolean(flipAnim)}
-          aria-label="Önceki Sayfa"
+          aria-label={t.prevPageAria}
           className="hidden lg:flex items-center justify-center w-11 h-11 rounded-full bg-white/95 border border-[#231F20]/15 text-[#231F20] hover:bg-[#A12229] hover:text-white hover:border-[#A12229] disabled:opacity-30 disabled:pointer-events-none shadow-md transition-all mr-3 shrink-0 cursor-pointer"
         >
           <ChevronLeft className="w-5 h-5" />
@@ -288,6 +292,7 @@ export const FlipBook: React.FC<FlipBookProps> = ({
               <div className="w-full h-full rounded-xl overflow-hidden book-shadow bg-white relative">
                 <PageContent
                   descriptor={(currentSpread.right || currentSpread.left)!}
+                  lang={lang}
                   side="single"
                   onJumpToPage={onJumpToCatalogPage}
                   onSelectProduct={onSelectProduct}
@@ -300,7 +305,7 @@ export const FlipBook: React.FC<FlipBookProps> = ({
                   <button
                     type="button"
                     onClick={handleNext}
-                    aria-label="Sonraki sayfaya geç"
+                    aria-label={t.flipNextAria}
                     className="group absolute bottom-0 right-0 w-14 h-14 overflow-hidden cursor-pointer z-20"
                   >
                     <span className="block w-full h-full corner-curl-right opacity-70 group-hover:opacity-100 group-hover:scale-110 origin-bottom-right" />
@@ -315,6 +320,7 @@ export const FlipBook: React.FC<FlipBookProps> = ({
                   {displayLeft && (
                     <PageContent
                       descriptor={displayLeft}
+                      lang={lang}
                       side="left"
                       onJumpToPage={onJumpToCatalogPage}
                       onSelectProduct={onSelectProduct}
@@ -327,7 +333,7 @@ export const FlipBook: React.FC<FlipBookProps> = ({
                     <button
                       type="button"
                       onClick={handlePrev}
-                      aria-label="Önceki sayfaya çevir"
+                      aria-label={t.flipPrevAria}
                       className="group absolute bottom-0 left-0 w-12 h-12 overflow-hidden cursor-pointer z-20"
                     >
                       <span className="block w-full h-full corner-curl-left opacity-0 group-hover:opacity-95 origin-bottom-left" />
@@ -340,6 +346,7 @@ export const FlipBook: React.FC<FlipBookProps> = ({
                   {displayRight ? (
                     <PageContent
                       descriptor={displayRight}
+                      lang={lang}
                       side="right"
                       onJumpToPage={onJumpToCatalogPage}
                       onSelectProduct={onSelectProduct}
@@ -348,7 +355,7 @@ export const FlipBook: React.FC<FlipBookProps> = ({
                     />
                   ) : (
                     <div className="h-full w-full bg-[#F5F2EE] flex items-center justify-center text-xs text-[#6B6562]">
-                      Katalog Sonu
+                      {t.endOfCatalog}
                     </div>
                   )}
 
@@ -357,7 +364,7 @@ export const FlipBook: React.FC<FlipBookProps> = ({
                     <button
                       type="button"
                       onClick={handleNext}
-                      aria-label="Sonraki sayfaya çevir"
+                      aria-label={t.flipNextAria}
                       className="group absolute bottom-0 right-0 w-12 h-12 overflow-hidden cursor-pointer z-20"
                     >
                       <span className="block w-full h-full corner-curl-right opacity-55 group-hover:opacity-100 origin-bottom-right" />
@@ -389,6 +396,7 @@ export const FlipBook: React.FC<FlipBookProps> = ({
                         ? spreads[flipAnim.fromSpreadIdx].right && (
                             <PageContent
                               descriptor={spreads[flipAnim.fromSpreadIdx].right!}
+                              lang={lang}
                               side="right"
                               onJumpToPage={onJumpToCatalogPage}
                               onSelectProduct={onSelectProduct}
@@ -397,6 +405,7 @@ export const FlipBook: React.FC<FlipBookProps> = ({
                         : spreads[flipAnim.fromSpreadIdx].left && (
                             <PageContent
                               descriptor={spreads[flipAnim.fromSpreadIdx].left!}
+                              lang={lang}
                               side="left"
                               onJumpToPage={onJumpToCatalogPage}
                               onSelectProduct={onSelectProduct}
@@ -410,6 +419,7 @@ export const FlipBook: React.FC<FlipBookProps> = ({
                         ? spreads[flipAnim.toSpreadIdx].left && (
                             <PageContent
                               descriptor={spreads[flipAnim.toSpreadIdx].left!}
+                              lang={lang}
                               side="left"
                               onJumpToPage={onJumpToCatalogPage}
                               onSelectProduct={onSelectProduct}
@@ -418,6 +428,7 @@ export const FlipBook: React.FC<FlipBookProps> = ({
                         : spreads[flipAnim.toSpreadIdx].right && (
                             <PageContent
                               descriptor={spreads[flipAnim.toSpreadIdx].right!}
+                              lang={lang}
                               side="right"
                               onJumpToPage={onJumpToCatalogPage}
                               onSelectProduct={onSelectProduct}
@@ -445,6 +456,7 @@ export const FlipBook: React.FC<FlipBookProps> = ({
             {pages[currentPageIdx] && (
               <PageContent
                 descriptor={pages[currentPageIdx]}
+                lang={lang}
                 side="single"
                 onJumpToPage={onJumpToCatalogPage}
                 onSelectProduct={onSelectProduct}
@@ -461,7 +473,7 @@ export const FlipBook: React.FC<FlipBookProps> = ({
           type="button"
           onClick={handleNext}
           disabled={isLast || Boolean(flipAnim)}
-          aria-label="Sonraki Sayfa"
+          aria-label={t.nextPageAria}
           className="hidden lg:flex items-center justify-center w-11 h-11 rounded-full bg-white/95 border border-[#231F20]/15 text-[#231F20] hover:bg-[#A12229] hover:text-white hover:border-[#A12229] disabled:opacity-30 disabled:pointer-events-none shadow-md transition-all ml-3 shrink-0 cursor-pointer"
         >
           <ChevronRight className="w-5 h-5" />
@@ -470,7 +482,7 @@ export const FlipBook: React.FC<FlipBookProps> = ({
 
       {/* Bottom Ergonomic Book Navigation Bar */}
       <nav
-        aria-label="Sayfa Gezinme Çubuğu"
+        aria-label={t.pageNavAria}
         className="max-w-[1340px] w-full mx-auto mt-3 sm:mt-4 flex flex-wrap items-center justify-between gap-2 sm:gap-4 bg-white/90 backdrop-blur-xs border border-[#231F20]/10 rounded-xl px-3 sm:px-5 py-2 shadow-xs"
       >
         <div className="flex items-center gap-1.5">
@@ -478,7 +490,7 @@ export const FlipBook: React.FC<FlipBookProps> = ({
             type="button"
             onClick={() => (isDesktop ? goToSpread(0) : goMobilePage(0))}
             disabled={isFirst || Boolean(flipAnim)}
-            aria-label="İlk sayfaya git"
+            aria-label={t.firstPageAria}
             className="h-10 w-10 sm:w-9 sm:h-9 flex items-center justify-center rounded-lg text-[#231F20] hover:bg-[#F5EAE9] hover:text-[#A12229] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
           >
             <ChevronsLeft className="w-4 h-4" />
@@ -490,7 +502,7 @@ export const FlipBook: React.FC<FlipBookProps> = ({
             className="h-10 sm:h-9 px-3 sm:px-4 inline-flex items-center gap-1.5 rounded-lg text-xs font-semibold text-[#231F20] bg-[#F7F4F1] hover:bg-[#A12229] hover:text-white disabled:opacity-35 disabled:pointer-events-none transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4" />
-            <span>Önceki</span>
+            <span>{t.prevLabel}</span>
           </button>
         </div>
 
@@ -510,7 +522,7 @@ export const FlipBook: React.FC<FlipBookProps> = ({
                 if (isDesktop) goToSpread(val);
                 else goMobilePage(val);
               }}
-              aria-label="Sayfa seçici"
+              aria-label={t.pageScrubberAria}
               className="hidden sm:block w-full max-w-[200px] accent-[#A12229] cursor-pointer"
             />
           )}
@@ -523,7 +535,7 @@ export const FlipBook: React.FC<FlipBookProps> = ({
             disabled={isLast || Boolean(flipAnim)}
             className="h-10 sm:h-9 px-3 sm:px-4 inline-flex items-center gap-1.5 rounded-lg text-xs font-semibold text-white bg-[#A12229] hover:bg-[#7E171D] disabled:opacity-35 disabled:pointer-events-none transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <span>Sonraki</span>
+            <span>{t.nextLabel}</span>
             <ChevronRight className="w-4 h-4" />
           </button>
           <button
@@ -534,7 +546,7 @@ export const FlipBook: React.FC<FlipBookProps> = ({
                 : goMobilePage(pages.length - 1)
             }
             disabled={isLast || Boolean(flipAnim)}
-            aria-label="Son sayfaya git"
+            aria-label={t.lastPageAria}
             className="h-10 w-10 sm:w-9 sm:h-9 flex items-center justify-center rounded-lg text-[#231F20] hover:bg-[#F5EAE9] hover:text-[#A12229] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
           >
             <ChevronsRight className="w-4 h-4" />

@@ -1,13 +1,14 @@
 import React from 'react';
 import { ArrowRight, Award, Globe, MapPin, Phone, RotateCcw } from 'lucide-react';
+import { ProductItem } from '../data/catalogData';
 import {
-  ABOUT_PARAGRAPHS,
-  CATEGORIES,
-  OFFICES,
-  PAGE_TITLES,
-  PRODUCTS,
-  ProductItem,
-} from '../data/catalogData';
+  getAboutParagraphs,
+  getCategories,
+  getOffices,
+  getPageTitles,
+  getProducts,
+} from '../data/localizedCatalog';
+import { Language, UI_TEXT } from '../data/translations';
 import { ProductCard } from './ProductCard';
 
 export type PageDescriptor =
@@ -24,6 +25,7 @@ export type PageDescriptor =
 
 interface PageContentProps {
   descriptor: PageDescriptor;
+  lang: Language;
   side?: 'left' | 'right' | 'single';
   onJumpToPage: (page: number) => void;
   onSelectProduct: (product: ProductItem) => void;
@@ -34,6 +36,7 @@ interface PageContentProps {
 
 export const PageContent: React.FC<PageContentProps> = ({
   descriptor,
+  lang,
   side = 'single',
   onJumpToPage,
   onSelectProduct,
@@ -41,6 +44,7 @@ export const PageContent: React.FC<PageContentProps> = ({
   onResetFilters,
   onJumpFromFilterToPage,
 }) => {
+  const t = UI_TEXT[lang];
   const spineOverlay =
     side === 'left'
       ? 'page-spine-left'
@@ -56,10 +60,10 @@ export const PageContent: React.FC<PageContentProps> = ({
             0
           </div>
           <h2 className="text-lg sm:text-xl font-bold text-[#1C1917]">
-            Sonuç Bulunamadı
+            {t.noResultsTitle}
           </h2>
           <p className="text-sm text-[#6B6562] leading-relaxed">
-            <span className="font-semibold text-[#1C1917]">“{descriptor.filterLabel}”</span> aramasına uygun ürün bulunamadı. Farklı bir marka, cihaz adı veya teknik değer deneyebilirsiniz.
+            {t.noResultsBody(descriptor.filterLabel)}
           </p>
           {onResetFilters && (
             <button
@@ -68,7 +72,7 @@ export const PageContent: React.FC<PageContentProps> = ({
               className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-[#A12229] hover:bg-[#7E171D] rounded-lg transition-colors cursor-pointer"
             >
               <RotateCcw className="w-4 h-4" />
-              <span>Tüm Kataloğa Dön</span>
+              <span>{t.backToFullCatalog}</span>
             </button>
           )}
         </div>
@@ -78,6 +82,7 @@ export const PageContent: React.FC<PageContentProps> = ({
 
   if (descriptor.kind === 'filtered') {
     const { pageIndex, totalPages, items, filterLabel, totalMatched } = descriptor;
+    const productCountLabel = totalMatched === 1 ? t.productWord : t.productsWord;
     return (
       <div className={`relative h-full w-full bg-[#FCFAF8] flex flex-col ${spineOverlay}`}>
         <div className="px-4 sm:px-6 pt-4 pb-2.5 shrink-0">
@@ -86,7 +91,7 @@ export const PageContent: React.FC<PageContentProps> = ({
               {filterLabel}
             </h2>
             <span className="font-mono text-[11px] text-white/80 whitespace-nowrap shrink-0 tabular-nums">
-              {totalMatched} Ürün · Sayfa {pageIndex}/{totalPages}
+              {totalMatched} {productCountLabel} · {t.pageWord} {pageIndex}/{totalPages}
             </span>
           </div>
         </div>
@@ -97,6 +102,7 @@ export const PageContent: React.FC<PageContentProps> = ({
               <ProductCard
                 key={prod.id}
                 product={{ ...prod, layoutSpan: 'normal' }}
+                lang={lang}
                 onSelect={onSelectProduct}
                 showPageBadge
                 onJumpToPage={onJumpFromFilterToPage}
@@ -119,7 +125,7 @@ export const PageContent: React.FC<PageContentProps> = ({
               onClick={onResetFilters}
               className="text-xs font-semibold text-[#A12229] hover:underline cursor-pointer"
             >
-              Tam Kataloğa Dön
+              {t.backToFullCatalog}
             </button>
           )}
         </div>
@@ -128,6 +134,12 @@ export const PageContent: React.FC<PageContentProps> = ({
   }
 
   const pageNumber = descriptor.pageNumber;
+
+  const categories = getCategories(lang);
+  const aboutParagraphs = getAboutParagraphs(lang);
+  const offices = getOffices(lang);
+  const pageTitles = getPageTitles(lang);
+  const products = getProducts(lang);
 
   // ===================== SAYFA 1: KAPAK =====================
   if (pageNumber === 1) {
@@ -143,14 +155,14 @@ export const PageContent: React.FC<PageContentProps> = ({
           >
             <img
               src="/assets/catalog/cover-collage.jpg"
-              alt="Kraftteknik Basınç, Sıcaklık, Gaz, Pozisyon ve Kuvvet Ölçüm Cihazları"
+              alt={t.coverImageAlt}
               className="w-full h-full object-contain bg-white p-1"
               referrerPolicy="no-referrer"
             />
           </div>
           <div className="mt-2.5 flex items-center justify-between text-white/90 text-[11px] font-medium px-1">
-            <span>Ölçüm · Kalite Kontrol · Kalibrasyon</span>
-            <span className="font-mono tabular-nums">24 Sayfa E-Katalog</span>
+            <span>{t.coverTagline}</span>
+            <span className="font-mono tabular-nums">{t.coverPageCount}</span>
           </div>
         </div>
 
@@ -159,12 +171,12 @@ export const PageContent: React.FC<PageContentProps> = ({
           <div>
             <img
               src="/assets/catalog/kraftteknik-logo.png"
-              alt="KRAFTTEKNİK Ölçüm Cihazları İmalat Sanayi Tic. Ltd. Şti."
+              alt={t.logoAlt}
               className="h-8 sm:h-10 w-auto object-contain"
               referrerPolicy="no-referrer"
             />
             <p className="text-xs text-[#6B6562] mt-1.5">
-              Endüstriyel Ölçüm ve Kalibrasyon Sistemleri Dijital Kataloğu
+              {t.coverSubtitle}
             </p>
           </div>
           {onOpenNextCover && (
@@ -173,7 +185,7 @@ export const PageContent: React.FC<PageContentProps> = ({
               onClick={onOpenNextCover}
               className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#A12229] hover:bg-[#7E171D] text-white text-xs sm:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <span>Kataloğu Aç</span>
+              <span>{t.openCatalog}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           )}
@@ -198,13 +210,13 @@ export const PageContent: React.FC<PageContentProps> = ({
 
           {/* Left-anchored Crimson Ribbon */}
           <div className="bg-[#A12229] text-white px-6 sm:px-10 py-2 w-[78%] sm:w-[62%] font-display font-bold tracking-wider text-sm sm:text-base uppercase">
-            KATEGORİLER
+            {t.categoriesHeading}
           </div>
 
           {/* Interactive 12-Category Table */}
           <div className="px-6 sm:px-10 mt-5">
             <div className="border-y border-[#E6E0DC] divide-y divide-[#EFEAE7]">
-              {CATEGORIES.map((cat, idx) => (
+              {categories.map((cat, idx) => (
                 <button
                   key={cat.id}
                   type="button"
@@ -225,13 +237,13 @@ export const PageContent: React.FC<PageContentProps> = ({
               ))}
             </div>
             <p className="text-[11px] text-[#6B6562] mt-3">
-              İlgili kategori sayfasına geçmek için kategori adına tıklayabilirsiniz.
+              {t.categoriesHint}
             </p>
           </div>
         </div>
 
         <div className="px-6 sm:px-10 pt-4 flex items-center justify-between text-xs text-[#6B6562]">
-          <span>İçindekiler</span>
+          <span>{t.tableOfContents}</span>
           <span className="font-mono font-semibold tabular-nums">2</span>
         </div>
       </div>
@@ -245,15 +257,15 @@ export const PageContent: React.FC<PageContentProps> = ({
         <div className="max-w-[65ch] mx-auto w-full space-y-4">
           <div className="border-b border-[#E6E0DC] pb-3">
             <div className="text-xs font-semibold uppercase tracking-widest text-[#A12229]">
-              Kurumsal Profil
+              {t.corporateProfile}
             </div>
             <h2 className="text-2xl sm:text-3xl font-bold text-[#032D42] mt-1">
-              Hakkımızda
+              {t.aboutUs}
             </h2>
           </div>
 
           <div className="space-y-3 text-xs sm:text-[13px] leading-[1.65] text-[#292524]">
-            {ABOUT_PARAGRAPHS.map((p, idx) => (
+            {aboutParagraphs.map((p, idx) => (
               <p key={idx}>{p}</p>
             ))}
           </div>
@@ -264,19 +276,19 @@ export const PageContent: React.FC<PageContentProps> = ({
               <div className="font-mono text-lg sm:text-xl font-bold text-[#A12229] tabular-nums">
                 37+
               </div>
-              <div className="text-[11px] text-[#6B6562] font-medium">Yıllık Tecrübe</div>
+              <div className="text-[11px] text-[#6B6562] font-medium">{t.statYears}</div>
             </div>
             <div className="bg-[#FAF8F6] border border-[#E6E0DC] rounded-lg p-2.5 text-center">
               <div className="font-mono text-lg sm:text-xl font-bold text-[#032D42] tabular-nums">
                 50+
               </div>
-              <div className="text-[11px] text-[#6B6562] font-medium">Hava İstasyonu</div>
+              <div className="text-[11px] text-[#6B6562] font-medium">{t.statStations}</div>
             </div>
             <div className="bg-[#FAF8F6] border border-[#E6E0DC] rounded-lg p-2.5 text-center">
               <div className="font-mono text-lg sm:text-xl font-bold text-[#1C1917] tabular-nums">
                 159
               </div>
-              <div className="text-[11px] text-[#6B6562] font-medium">Katalog Ürünü</div>
+              <div className="text-[11px] text-[#6B6562] font-medium">{t.statProducts}</div>
             </div>
           </div>
         </div>
@@ -304,7 +316,7 @@ export const PageContent: React.FC<PageContentProps> = ({
             </a>
           </div>
           <div className="flex items-center justify-between text-xs text-[#6B6562]">
-            <span>Kurumsal Tanıtım</span>
+            <span>{t.corporateIntro}</span>
             <span className="font-mono font-semibold tabular-nums">3</span>
           </div>
         </div>
@@ -319,10 +331,10 @@ export const PageContent: React.FC<PageContentProps> = ({
         <div className="space-y-4">
           <div className="text-center">
             <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#141212]">
-              GURURLUYUZ
+              {t.proudHeading}
             </h2>
             <p className="text-xs text-[#6B6562] mt-0.5">
-              Anahtar Teslim Uluslararası Test ve Kalibrasyon Laboratuvarı Projelerimiz
+              {t.proudSubtitle}
             </p>
           </div>
 
@@ -330,16 +342,16 @@ export const PageContent: React.FC<PageContentProps> = ({
           <div className="bg-[#EDE6DE] border border-[#DDD3C8] rounded-xl p-3.5 sm:p-4 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-xs sm:text-sm font-bold text-[#A12229] uppercase leading-snug">
-                TÜRKMENİSTAN DEVLET STANDARTLARI (TDS) TÜRKMENBAŞI MERKEZ LABORATUVARI
+                {t.project1Title}
               </h3>
               <span className="font-mono text-[11px] font-semibold text-[#1C1917] tabular-nums">
-                Açılış: 2015
+                {t.project1Opening}
               </span>
             </div>
             <div className="rounded-lg overflow-hidden border border-[#231F20]/10 bg-white">
               <img
                 src="/assets/catalog/ref-tds-lab.jpg"
-                alt="Türkmenistan Devlet Standartları TDS Türkmenbaşı Merkez Laboratuvarı"
+                alt={t.project1Alt}
                 className="w-full h-44 sm:h-52 object-cover"
                 referrerPolicy="no-referrer"
               />
@@ -350,16 +362,16 @@ export const PageContent: React.FC<PageContentProps> = ({
           <div className="bg-[#EDE6DE] border border-[#DDD3C8] rounded-xl p-3.5 sm:p-4 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-xs sm:text-sm font-bold text-[#A12229] uppercase leading-snug">
-                TÜRKMENİSTAN YANGINA DAYANIM VE YANGINA TEPKİ TEST LABORATUVARI
+                {t.project2Title}
               </h3>
               <span className="font-mono text-[11px] font-semibold text-[#1C1917] tabular-nums">
-                Açılış: 23/01/2025
+                {t.project2Opening}
               </span>
             </div>
             <div className="rounded-lg overflow-hidden border border-[#231F20]/10 bg-white">
               <img
                 src="/assets/catalog/ref-fire-lab.jpg"
-                alt="Türkmenistan Yangına Dayanım ve Yangına Tepki Test Laboratuvarı"
+                alt={t.project2Alt}
                 className="w-full h-40 sm:h-48 object-cover"
                 referrerPolicy="no-referrer"
               />
@@ -370,7 +382,7 @@ export const PageContent: React.FC<PageContentProps> = ({
         <div className="pt-3 flex items-center justify-between text-xs text-[#6B6562]">
           <span className="inline-flex items-center gap-1.5 font-medium text-[#1C1917]">
             <Award className="w-3.5 h-3.5 text-[#A12229]" />
-            <span>Anahtar Teslim Laboratuvar Kurulumları</span>
+            <span>{t.turnkeyLabsFooter}</span>
           </span>
           <span className="font-mono font-semibold tabular-nums">23</span>
         </div>
@@ -383,7 +395,7 @@ export const PageContent: React.FC<PageContentProps> = ({
     return (
       <div className="relative h-full w-full bg-[#A12229] text-white flex flex-col justify-between p-5 sm:p-7 overflow-y-auto catalog-scroll">
         <div className="space-y-5">
-          {OFFICES.map((office, idx) => (
+          {offices.map((office, idx) => (
             <div key={idx} className="space-y-2.5">
               {idx > 0 && <hr className="border-white/25 my-3" />}
               <div>
@@ -408,10 +420,10 @@ export const PageContent: React.FC<PageContentProps> = ({
                     <span className="font-bold">{office.primaryTitle}:</span>{' '}
                     <span className="text-white/90">{office.primaryAddress}</span>{' '}
                     <a
-                      href={`tel:${office.primaryTel.replace(/\s+/g, '')}`}
+                      href={`tel:${office.primaryTelHref}`}
                       className="font-mono font-semibold underline decoration-white/50 hover:decoration-white ml-1 whitespace-nowrap"
                     >
-                      Tel: {office.primaryTel}
+                      {t.telPrefix}: {office.primaryTel}
                     </a>
                   </div>
                 </div>
@@ -421,10 +433,10 @@ export const PageContent: React.FC<PageContentProps> = ({
                     <span className="font-bold">{office.secondaryTitle}:</span>{' '}
                     <span className="text-white/90">{office.secondaryAddress}</span>{' '}
                     <a
-                      href={`tel:${office.secondaryTel.replace(/\s+/g, '')}`}
+                      href={`tel:${office.secondaryTelHref}`}
                       className="font-mono font-semibold underline decoration-white/50 hover:decoration-white ml-1 whitespace-nowrap"
                     >
-                      Tel: {office.secondaryTel}
+                      {t.telPrefix}: {office.secondaryTel}
                     </a>
                   </div>
                 </div>
@@ -442,8 +454,8 @@ export const PageContent: React.FC<PageContentProps> = ({
   }
 
   // ===================== SAYFA 4–22: ÜRÜN SAYFALARI =====================
-  const pageProducts = PRODUCTS.filter((p) => p.page === pageNumber);
-  const title = PAGE_TITLES[pageNumber] || 'ÜRÜN KATALOĞU';
+  const pageProducts = products.filter((p) => p.page === pageNumber);
+  const title = pageTitles[pageNumber] || (lang === 'en' ? 'PRODUCT CATALOG' : 'ÜRÜN KATALOĞU');
   const isEvenPage = pageNumber % 2 === 0;
 
   return (
@@ -458,10 +470,10 @@ export const PageContent: React.FC<PageContentProps> = ({
         {pageNumber === 7 && (
           <div className="text-center mt-1.5">
             <div className="text-[11px] font-mono font-semibold text-[#A12229]">
-              WBP Serisi 0...700 Bar
+              {t.werthSeriesLabel}
             </div>
             <div className="text-xs font-bold text-[#1C1917]">
-              WERTH BASINÇ KALİBRATÖRLERİMİZ
+              {t.werthCalibratorsHeading}
             </div>
           </div>
         )}
@@ -478,6 +490,7 @@ export const PageContent: React.FC<PageContentProps> = ({
                   <ProductCard
                     key={prod.id}
                     product={prod}
+                    lang={lang}
                     onSelect={onSelectProduct}
                     compact
                   />
@@ -487,6 +500,7 @@ export const PageContent: React.FC<PageContentProps> = ({
                 {pageProducts[2] && (
                   <ProductCard
                     product={{ ...pageProducts[2], layoutSpan: 'normal' }}
+                    lang={lang}
                     onSelect={onSelectProduct}
                     fillHeight
                   />
@@ -498,6 +512,7 @@ export const PageContent: React.FC<PageContentProps> = ({
                 <ProductCard
                   key={prod.id}
                   product={prod}
+                  lang={lang}
                   onSelect={onSelectProduct}
                   compact
                 />
@@ -514,6 +529,7 @@ export const PageContent: React.FC<PageContentProps> = ({
               <ProductCard
                 key={prod.id}
                 product={prod}
+                lang={lang}
                 onSelect={onSelectProduct}
                 compact={pageNumber === 10}
               />

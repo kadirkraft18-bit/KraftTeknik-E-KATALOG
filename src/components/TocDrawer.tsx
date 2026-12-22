@@ -1,8 +1,10 @@
 import React, { useEffect } from 'react';
 import { BookOpen, Building2, MapPin, Award, X } from 'lucide-react';
 import { CatalogCategory } from '../data/catalogData';
+import { Language, UI_TEXT } from '../data/translations';
 
 interface TocDrawerProps {
+  lang: Language;
   open: boolean;
   onClose: () => void;
   categories: CatalogCategory[];
@@ -12,12 +14,15 @@ interface TocDrawerProps {
 }
 
 export const TocDrawer: React.FC<TocDrawerProps> = ({
+  lang,
   open,
   onClose,
   categories,
   currentPage,
   onJumpToPage,
 }) => {
+  const t = UI_TEXT[lang];
+
   useEffect(() => {
     if (!open) return;
     const handleKey = (e: KeyboardEvent) => {
@@ -34,7 +39,7 @@ export const TocDrawer: React.FC<TocDrawerProps> = ({
       className="fixed inset-0 z-50 flex justify-end bg-[#141212]/55 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
-      aria-label="Katalog İçindekiler"
+      aria-label={t.tocTitle}
       onClick={onClose}
     >
       <aside
@@ -44,12 +49,12 @@ export const TocDrawer: React.FC<TocDrawerProps> = ({
         <div className="px-5 py-4 bg-[#231F20] text-white flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <BookOpen className="w-5 h-5 text-[#F5EAE9]" />
-            <h2 className="text-base font-bold tracking-wide">Katalog İçindekiler</h2>
+            <h2 className="text-base font-bold tracking-wide">{t.tocTitle}</h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="İçindekileri kapat"
+            aria-label={t.tocClose}
             className="w-9 h-9 rounded-lg bg-white/10 hover:bg-[#A12229] flex items-center justify-center transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
@@ -57,16 +62,16 @@ export const TocDrawer: React.FC<TocDrawerProps> = ({
         </div>
 
         <div className="flex-1 overflow-y-auto catalog-scroll p-4 space-y-5">
-          {/* Kurumsal Sayfalar */}
+          {/* Corporate Sections */}
           <div>
             <div className="text-xs font-semibold uppercase tracking-wider text-[#6B6562] px-2 mb-2">
-              Kurumsal Bölümler
+              {t.tocCorporateSection}
             </div>
             <div className="space-y-1">
               {[
-                { page: 1, label: 'Kapak Sayfası', icon: BookOpen },
-                { page: 2, label: 'Kategoriler Fihristi', icon: BookOpen },
-                { page: 3, label: 'Hakkımızda · 37 Yıllık Tecrübe', icon: Building2 },
+                { page: 1, label: t.tocCoverPage, icon: BookOpen },
+                { page: 2, label: t.tocCategoriesIndex, icon: BookOpen },
+                { page: 3, label: t.tocAboutItem, icon: Building2 },
               ].map((item) => {
                 const active = currentPage === item.page;
                 return (
@@ -85,7 +90,7 @@ export const TocDrawer: React.FC<TocDrawerProps> = ({
                   >
                     <span>{item.label}</span>
                     <span className={`font-mono text-xs tabular-nums ${active ? 'text-white/90' : 'text-[#6B6562]'}`}>
-                      S. {item.page}
+                      {t.pageShort} {item.page}
                     </span>
                   </button>
                 );
@@ -93,10 +98,10 @@ export const TocDrawer: React.FC<TocDrawerProps> = ({
             </div>
           </div>
 
-          {/* 12 Ürün Kategorisi */}
+          {/* 12 Product Categories */}
           <div>
             <div className="text-xs font-semibold uppercase tracking-wider text-[#6B6562] px-2 mb-2">
-              Ürün Kategorileri (Sayfa 4–22)
+              {t.tocCategoriesSection}
             </div>
             <div className="divide-y divide-[#ECE6E3] border border-[#E5DFDC] rounded-lg overflow-hidden bg-white">
               {categories.map((cat, idx) => {
@@ -133,8 +138,8 @@ export const TocDrawer: React.FC<TocDrawerProps> = ({
                       }`}
                     >
                       {cat.startPage === cat.endPage
-                        ? `S. ${cat.startPage}`
-                        : `S. ${cat.startPage}–${cat.endPage}`}
+                        ? `${t.pageShort} ${cat.startPage}`
+                        : `${t.pageShort} ${cat.startPage}–${cat.endPage}`}
                     </span>
                   </button>
                 );
@@ -142,10 +147,10 @@ export const TocDrawer: React.FC<TocDrawerProps> = ({
             </div>
           </div>
 
-          {/* Referans & İletişim */}
+          {/* References & Contact */}
           <div>
             <div className="text-xs font-semibold uppercase tracking-wider text-[#6B6562] px-2 mb-2">
-              Referanslar ve İletişim
+              {t.tocRefSection}
             </div>
             <div className="space-y-1">
               <button
@@ -162,9 +167,9 @@ export const TocDrawer: React.FC<TocDrawerProps> = ({
               >
                 <span className="inline-flex items-center gap-2">
                   <Award className="w-4 h-4 shrink-0" />
-                  <span>Referans Laboratuvar Projeleri</span>
+                  <span>{t.tocRefProjects}</span>
                 </span>
-                <span className="font-mono text-xs tabular-nums">S. 23</span>
+                <span className="font-mono text-xs tabular-nums">{t.pageShort} 23</span>
               </button>
               <button
                 type="button"
@@ -180,9 +185,9 @@ export const TocDrawer: React.FC<TocDrawerProps> = ({
               >
                 <span className="inline-flex items-center gap-2">
                   <MapPin className="w-4 h-4 shrink-0" />
-                  <span>Ankara & İstanbul Showroom / İletişim</span>
+                  <span>{t.tocContactItem}</span>
                 </span>
-                <span className="font-mono text-xs tabular-nums">S. 24</span>
+                <span className="font-mono text-xs tabular-nums">{t.pageShort} 24</span>
               </button>
             </div>
           </div>

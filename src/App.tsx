@@ -1,15 +1,30 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { CatalogHeader } from './components/CatalogHeader';
 import { FlipBook } from './components/FlipBook';
 import { PageDescriptor } from './components/PageContent';
 import { ProductModal } from './components/ProductModal';
 import { TocDrawer } from './components/TocDrawer';
-import { CATEGORIES, PRODUCTS, ProductItem } from './data/catalogData';
+import { PRODUCTS, ProductItem } from './data/catalogData';
+import { getCategories, getProducts } from './data/localizedCatalog';
+import { Language, UI_TEXT } from './data/translations';
 
 const TOTAL_BROCHURE_PAGES = 24;
 const FILTERED_ITEMS_PER_PAGE = 6;
+const LANG_STORAGE_KEY = 'kraftteknik-lang';
 
-function normalizeTurkish(str: string): string {
+function readInitialLanguage(): Language {
+  try {
+    if (typeof window !== 'undefined') {
+      const saved = window.localStorage.getItem(LANG_STORAGE_KEY);
+      if (saved === 'en' || saved === 'tr') return saved;
+    }
+  } catch {
+    // Ignore storage errors in restricted environments
+  }
+  return 'tr';
+}
+
+function normalizeSearch(str: string): string {
   return str
     .toLocaleLowerCase('tr-TR')
     .replace(/ı/g, 'i')
@@ -22,34 +37,69 @@ function normalizeTurkish(str: string): string {
 }
 
 export default function App() {
+  const [lang, setLang] = useState<Language>(readInitialLanguage);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [currentPageIdx, setCurrentPageIdx] = useState<number>(0);
   const [filteredPageIdx, setFilteredPageIdx] = useState<number>(0);
-  const [selectedProduct, setSelectedProduct] = useState<ProductItem | null>(null);
+  const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
   const [tocOpen, setTocOpen] = useState(false);
+
+  const t = UI_TEXT[lang];
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(LANG_STORAGE_KEY, lang);
+    } catch {
+      // Ignore storage write errors
+    }
+    document.documentElement.lang = lang;
+    document.title = t.pageTitle;
+  }, [lang, t.pageTitle]);
+
+  const categories = useMemo(() => getCategories(lang), [lang]);
+  const localizedProducts = useMemo(() => getProducts(lang), [lang]);
+
+  const originalById = useMemo(() => {
+    const map = new Map<string, ProductItem>();
+    for (const p of PRODUCTS) {
+      map.set(p.id, p);
+    }
+    return map;
+  }, []);
+
+  const selectedProduct = useMemo(
+    () =>
+      selectedProductId
+        ? localizedProducts.find((p) => p.id === selectedProductId) ?? null
+        : null,
+    [localizedProducts, selectedProductId]
+  );
 
   const trimmedQuery = searchQuery.trim();
   const isFiltered = trimmedQuery.length > 0 || selectedCategory !== 'all';
 
   const matchedProducts = useMemo(() => {
-    if (!isFiltered) return PRODUCTS;
-    const nq = normalizeTurkish(trimmedQuery);
-    return PRODUCTS.filter((prod) => {
+    if (!isFiltered) return localizedProducts;
+    const nq = normalizeSearch(trimmedQuery);
+    return localizedProducts.filter((prod) => {
       if (selectedCategory !== 'all' && prod.categoryId !== selectedCategory) {
         return false;
       }
       if (!nq) return true;
-      const haystack = normalizeTurkish(
-        `${prod.brand} ${prod.name} ${prod.categoryName} ${prod.specs.join(' ')}`
+      const orig = originalById.get(prod.id);
+      const haystack = normalizeSearch(
+        `${prod.brand} ${prod.name} ${prod.categoryName} ${prod.specs.join(' ')} ${
+          orig ? `${orig.name} ${orig.categoryName} ${orig.specs.join(' ')}` : ''
+        }`
       );
       return haystack.includes(nq);
     });
-  }, [isFiltered, trimmedQuery, selectedCategory]);
+  }, [isFiltered, localizedProducts, trimmedQuery, selectedCategory, originalById]);
 
   const activeCategoryObj = useMemo(
-    () => CATEGORIES.find((c) => c.id === selectedCategory),
-    [selectedCategory]
+    () => categories.find((c) => c.id === selectedCategory),
+    [categories, selectedCategory]
   );
 
   const pages: PageDescriptor[] = useMemo(() => {
@@ -63,10 +113,10 @@ export default function App() {
     const filterLabel = trimmedQuery
       ? activeCategoryObj
         ? `${activeCategoryObj.name} · "${trimmedQuery}"`
-        : `Arama: "${trimmedQuery}"`
+        : t.searchPrefix(trimmedQuery)
       : activeCategoryObj
         ? activeCategoryObj.name
-        : 'Filtrelenmiş Ürünler';
+        : t.filteredProducts;
 
     if (matchedProducts.length === 0) {
       return [{ kind: 'empty', filterLabel }];
@@ -90,7 +140,7 @@ export default function App() {
       });
     }
     return result;
-  }, [isFiltered, matchedProducts, trimmedQuery, activeCategoryObj]);
+  }, [isFiltered, matchedProducts, trimmedQuery, activeCategoryObj, t]);
 
   const handleSearchChange = (q: string) => {
     setSearchQuery(q);
@@ -130,11 +180,13 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col bg-[#ECE8E3] text-[#1C1917]">
       <CatalogHeader
+        lang={lang}
+        onLanguageChange={setLang}
         searchQuery={searchQuery}
         onSearchChange={handleSearchChange}
         selectedCategory={selectedCategory}
         onCategoryChange={handleCategoryChange}
-        categories={CATEGORIES}
+        categories={categories}
         totalMatched={matchedProducts.length}
         isFiltered={isFiltered}
         onResetFilters={handleResetFilters}
@@ -145,11 +197,12 @@ export default function App() {
       <main className="flex-1 flex flex-col">
         <FlipBook
           pages={pages}
+          lang={lang}
           isFiltered={isFiltered}
           currentPageIdx={activeIdx}
           onPageChange={handlePageIdxChange}
           onJumpToCatalogPage={handleJumpToCatalogPage}
-          onSelectProduct={setSelectedProduct}
+          onSelectProduct={(prod) => setSelectedProductId(prod.id)}
           onResetFilters={handleResetFilters}
           onJumpFromFilterToPage={handleJumpToCatalogPage}
         />
@@ -157,15 +210,17 @@ export default function App() {
 
       <TocDrawer
         open={tocOpen}
+        lang={lang}
         onClose={() => setTocOpen(false)}
-        categories={CATEGORIES}
+        categories={categories}
         currentPage={isFiltered ? 0 : currentPageIdx + 1}
         onJumpToPage={handleJumpToCatalogPage}
       />
 
       <ProductModal
         product={selectedProduct}
-        onClose={() => setSelectedProduct(null)}
+        lang={lang}
+        onClose={() => setSelectedProductId(null)}
         onJumpToPage={isFiltered ? handleJumpToCatalogPage : undefined}
       />
     </div>

@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { Maximize2 } from 'lucide-react';
 import { ProductItem } from '../data/catalogData';
+import { Language, UI_TEXT } from '../data/translations';
 
 interface ProductCardProps {
+  lang: Language;
   product: ProductItem;
   onSelect: (product: ProductItem) => void;
   showPageBadge?: boolean;
@@ -12,6 +14,7 @@ interface ProductCardProps {
 }
 
 export const ProductCard: React.FC<ProductCardProps> = ({
+  lang,
   product,
   onSelect,
   showPageBadge = false,
@@ -20,6 +23,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   fillHeight = false,
 }) => {
   const [imgError, setImgError] = useState(false);
+  const t = UI_TEXT[lang];
 
   const isFull = product.layoutSpan === 'full';
   const isWide = product.layoutSpan === 'wide-2';
@@ -34,7 +38,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       <button
         type="button"
         onClick={() => onSelect(product)}
-        aria-label={`${product.brand} ${product.name} teknik detaylarını aç`}
+        aria-label={t.openProductDetailsAria(product.brand, product.name)}
         className={`relative w-full bg-white flex items-center justify-center p-2.5 sm:p-3 overflow-hidden focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#A12229] cursor-pointer ${
           fillHeight
             ? 'flex-1 min-h-[340px] sm:min-h-[260px]'
@@ -122,11 +126,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 onClick={() => onJumpToPage(product.page)}
                 className="font-mono font-semibold text-[#A12229] hover:underline whitespace-nowrap shrink-0 ml-2 cursor-pointer"
               >
-                Sayfa {product.page} →
+                {t.pageWord} {product.page} →
               </button>
             ) : (
               <span className="font-mono tabular-nums whitespace-nowrap shrink-0 ml-2">
-                S.{product.page}
+                {t.pageShort}{product.page}
               </span>
             )}
           </div>

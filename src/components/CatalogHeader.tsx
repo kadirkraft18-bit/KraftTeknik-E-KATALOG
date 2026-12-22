@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
 import { BookOpen, Filter, Search, X } from 'lucide-react';
 import { CatalogCategory } from '../data/catalogData';
+import { Language, UI_TEXT } from '../data/translations';
 
 interface CatalogHeaderProps {
+  lang: Language;
+  onLanguageChange: (lang: Language) => void;
   searchQuery: string;
   onSearchChange: (q: string) => void;
   selectedCategory: string;
@@ -16,6 +19,8 @@ interface CatalogHeaderProps {
 }
 
 export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
+  lang,
+  onLanguageChange,
   searchQuery,
   onSearchChange,
   selectedCategory,
@@ -28,21 +33,22 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
   onGoHome,
 }) => {
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+  const t = UI_TEXT[lang];
 
   return (
     <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#231F20]/10">
-      <div className="max-w-[1400px] mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3 sm:gap-6">
+      <div className="max-w-[1400px] mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2.5 sm:gap-5">
         {/* Zone 1: Brand Wordmark */}
         <button
           type="button"
           onClick={onGoHome}
-          aria-label="Katalog Kapağına Dön"
-          className="shrink-0 flex items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A12229] rounded"
+          aria-label={t.backToCover}
+          className="shrink-0 flex items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A12229] rounded cursor-pointer"
         >
           <img
             src="/assets/catalog/kraftteknik-logo.png"
-            alt="KRAFTTEKNİK Ölçüm Cihazları"
-            className="h-6 sm:h-7 w-auto object-contain"
+            alt={t.logoAlt}
+            className="h-5 sm:h-7 w-auto object-contain"
             referrerPolicy="no-referrer"
           />
         </button>
@@ -58,16 +64,16 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
               type="search"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Ürün, marka veya özellik ara (ör. Pt100, 4-20 mA, WERTH)..."
-              aria-label="Ürün, marka veya teknik özellik ara"
+              placeholder={t.searchPlaceholder}
+              aria-label={t.searchAria}
               className="w-full h-9 sm:h-10 pl-9 pr-8 text-xs sm:text-sm bg-[#F7F4F1] border border-[#231F20]/12 rounded-lg text-[#1C1917] placeholder:text-[#78716C] focus:outline-none focus:bg-white focus:border-[#A12229] focus:ring-2 focus:ring-[#A12229]/15 transition-colors"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => onSearchChange('')}
-                aria-label="Aramayı temizle"
-                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-[#6B6562] hover:text-[#A12229] rounded"
+                aria-label={t.clearSearch}
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-[#6B6562] hover:text-[#A12229] rounded cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -79,10 +85,10 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
             <select
               value={selectedCategory}
               onChange={(e) => onCategoryChange(e.target.value)}
-              aria-label="Kategoriye göre filtrele"
+              aria-label={t.filterByCategoryAria}
               className="w-full h-10 px-3 text-xs font-medium bg-[#F7F4F1] border border-[#231F20]/12 rounded-lg text-[#1C1917] focus:outline-none focus:bg-white focus:border-[#A12229] cursor-pointer transition-colors"
             >
-              <option value="all">Tüm Kategoriler (159)</option>
+              <option value="all">{t.allCategoriesShort}</option>
               {categories.map((cat) => (
                 <option key={cat.id} value={cat.id}>
                   {cat.name}
@@ -95,9 +101,9 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
           <button
             type="button"
             onClick={() => setMobileFilterOpen((prev) => !prev)}
-            aria-label="Kategori filtresini aç"
+            aria-label={t.openCategoryFilter}
             aria-expanded={mobileFilterOpen}
-            className={`md:hidden shrink-0 h-9 w-9 flex items-center justify-center rounded-lg border transition-colors ${
+            className={`md:hidden shrink-0 h-9 w-9 flex items-center justify-center rounded-lg border transition-colors cursor-pointer ${
               selectedCategory !== 'all' || mobileFilterOpen
                 ? 'bg-[#A12229] text-white border-[#A12229]'
                 : 'bg-[#F7F4F1] text-[#231F20] border-[#231F20]/12'
@@ -107,25 +113,52 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
           </button>
         </div>
 
-        {/* Zone 3: Single Primary Navigation Action (İçindekiler + Reset if filtered) */}
-        <div className="flex items-center gap-2 shrink-0">
+        {/* Zone 3: Language Toggle & Contents Trigger */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {isFiltered && (
             <button
               type="button"
               onClick={onResetFilters}
-              className="hidden lg:inline-flex items-center gap-1.5 h-10 px-3 text-xs font-semibold text-[#A12229] bg-[#F5EAE9] hover:bg-[#ebd8d6] rounded-lg transition-colors whitespace-nowrap shrink-0"
+              className="hidden lg:inline-flex items-center gap-1.5 h-10 px-3 text-xs font-semibold text-[#A12229] bg-[#F5EAE9] hover:bg-[#ebd8d6] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
-              <span>Filtreyi Temizle ({totalMatched})</span>
+              <span>{t.clearFilter(totalMatched)}</span>
             </button>
           )}
+
+          {/* TR / EN Segmented Switcher */}
+          <div
+            role="group"
+            aria-label={t.languageSwitchAria}
+            className="inline-flex items-center h-9 sm:h-10 p-0.5 rounded-lg bg-[#F2EEEC] border border-[#231F20]/12 shrink-0"
+          >
+            {(['tr', 'en'] as const).map((code) => {
+              const active = lang === code;
+              return (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => onLanguageChange(code)}
+                  aria-pressed={active}
+                  className={`h-full px-2 sm:px-2.5 text-[11px] sm:text-xs font-bold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    active
+                      ? 'bg-[#A12229] text-white shadow-xs'
+                      : 'text-[#44403C] hover:text-[#1C1917]'
+                  }`}
+                >
+                  {code.toUpperCase()}
+                </button>
+              );
+            })}
+          </div>
+
           <button
             type="button"
             onClick={onOpenToc}
-            className="h-9 sm:h-10 px-3 sm:px-4 inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-white bg-[#231F20] hover:bg-[#A12229] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="h-9 sm:h-10 px-2.5 sm:px-4 inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-white bg-[#231F20] hover:bg-[#A12229] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <BookOpen className="w-4 h-4" aria-hidden="true" />
-            <span className="hidden sm:inline">İçindekiler</span>
+            <span className="hidden sm:inline">{t.contents}</span>
           </button>
         </div>
       </div>
@@ -139,13 +172,13 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
               onCategoryChange(e.target.value);
               setMobileFilterOpen(false);
             }}
-            aria-label="Kategori seçin"
+            aria-label={t.chooseCategory}
             className="flex-1 h-10 px-3 text-xs font-medium bg-white border border-[#231F20]/15 rounded-lg text-[#1C1917]"
           >
-            <option value="all">Tüm Kategoriler (159 Ürün)</option>
+            <option value="all">{t.allCategoriesLong}</option>
             {categories.map((cat) => (
               <option key={cat.id} value={cat.id}>
-                {cat.name} (S.{cat.startPage})
+                {cat.name} ({t.pageShort}{cat.startPage})
               </option>
             ))}
           </select>
@@ -156,9 +189,9 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
                 onResetFilters();
                 setMobileFilterOpen(false);
               }}
-              className="h-10 px-3 text-xs font-semibold text-[#A12229] bg-[#F5EAE9] rounded-lg whitespace-nowrap shrink-0"
+              className="h-10 px-3 text-xs font-semibold text-[#A12229] bg-[#F5EAE9] rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
             >
-              Sıfırla
+              {t.reset}
             </button>
           )}
         </div>
